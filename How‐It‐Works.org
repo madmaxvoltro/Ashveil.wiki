@@ -1,135 +1,115 @@
-#+TITLE: How It Works – Full Attack Walkthrough (Story Mode)
+#+TITLE: How Ashveil Works – Step-by-Step Attack Simulation
 #+AUTHOR: Ashveil Project
 #+OPTIONS: toc:nil num:nil
 
-Welcome to the *step-by-step simulation* of a stealth attack using Ashveil. This walkthrough is written in a story/dialogue format between the attacker and victim environment, with technical breakdowns for educational purposes.
+This page walks you through a complete attack simulation with Ashveil, detailing the entire process from setup to execution. It includes a dialogue scenario where the attacker launches the attack, and the victim responds, demonstrating how the tool works step by step.
 
-* 🧑‍💻 Scene 1: The Hacker's Lab
-  :PROPERTIES:
-  :LOCATION: Hacker's Office
-  :END:
+* 🧐 Attack Scenario Overview
 
-  The attacker sets up Ashveil in a controlled testing environment.
+  Imagine you are in an office environment where an attacker is attempting to exploit a vulnerability on a victim’s machine. The attacker wants to silently install a backdoor on the victim's system, undetected by typical monitoring tools.
 
-  - Loads ~attacker.py~
-  - Prepares the payload in ~server.py~
-  - Starts the C2 server on port 5000:
+  Here's a breakdown of the scenario:
 
-  #+BEGIN_SRC bash
-  cd server
-  python server.py
-  #+END_SRC
+  - **Attacker**: An ethical hacker (or malicious actor) looking to install a backdoor on the victim's machine using Ashveil.
+  - **Victim**: A target system with common security tools (e.g., antivirus, firewall) that the attacker needs to bypass.
+  - **Goal**: The attacker’s objective is to gain remote control over the victim’s machine and evade detection.
 
-  *Note:* Flask server is ready for incoming connections.
+  Let's simulate this step by step.
 
-* 🎯 Scene 2: Selecting a Target
+* 🔐 Step 1: Preparation
 
-  The attacker identifies a reliable process on the victim’s system for injection.
+  The attacker prepares their tools in a controlled environment.
 
-  **Attacker:**  
-  "Hmm... ~explorer.exe~. It’s stable, always running. That’ll work."
+  1. **Attacker Setup**:
+      - The attacker starts the C2 server by running ~python server.py~. This sets up a remote control environment.
+      - The attacker also runs the attacker script: ~python attacker.py~. This will deploy the payload.
 
-  - Runs:
+  2. **Victim Setup**:
+      - The victim machine is running, and the attacker targets a specific process that the victim is currently running.
 
-    #+BEGIN_SRC bash
-    python attacker.py
-    #+END_SRC
+* 🧑‍💻 Step 2: DLL Injection
 
-  - Shellcode is injected into the process
-  - Code runs in *memory only* – nothing is written to disk
+  The attacker injects a malicious DLL into the victim’s process memory.
 
-  *Techniques Used:*  
-  - DLL Injection  
-  - Memory-only payload execution
+  **Victim's view**: The victim does not see the DLL injection happen, as it occurs silently in memory, with no files written to disk. The victim's antivirus software might be running, but it cannot detect the in-memory activity.
+  
+  **Attacker's action**: Using the payload injected into the target process, the attacker installs a rootkit in the victim's system memory. The rootkit is designed to remain hidden from common monitoring tools like Task Manager and Windows Explorer.
 
-* 🖥️ Scene 3: The Victim Reacts
+  **Technical Details**: 
+  The DLL is injected directly into the target process, bypassing traditional disk-based detection methods. The rootkit is now active but invisible.
 
-  The victim notices no obvious issues.
+* 🚪 Step 3: Rootkit Installation
 
-  **Victim (thinking):**  
-  "All seems fine... nothing in Task Manager, AV is quiet."
+  After DLL injection, the rootkit is installed into the system memory of the victim's machine. The rootkit operates stealthily, hiding processes and activities.
 
-  *Behind the scenes:*
-  - The rootkit hides injected threads
-  - Windows API calls are hooked
-  - No file IO = stealth mode activated
+  **Victim's view**: The victim is unaware of any changes on their machine. Task Manager and other system monitoring tools do not show any new processes or activities.
 
-* 🛰️ Scene 4: C2 Link Established
+  **Attacker's action**: The attacker’s rootkit is now in place. It is capable of performing stealth operations without raising suspicion.
 
-  On the attacker's machine:
+* 🖥️ Step 4: C2 Communication
 
-  #+BEGIN_EXAMPLE
-  [+] Victim connected from 192.168.56.103
-  [+] Session ID: 01a2b3c4
-  #+END_EXAMPLE
+  The victim’s machine now establishes communication with the attacker’s C2 server. This allows the attacker to gain control over the victim's machine remotely.
 
-  **Attacker:**  
-  "Connection successful. Let’s drop a keylogger payload now."
+  **Victim's view**: The victim is unaware of the connection. No notifications or alerts are shown to them.
 
-  Edits the payload in ~server.py~:
+  **Attacker's action**: The attacker can now send commands to the victim’s machine, run processes, or gather information. The attacker can also modify the behavior of the rootkit or install additional payloads.
 
-  #+BEGIN_SRC python
-  payload = """
-  // C# code to start a basic keylogger
-  """
-  #+END_SRC
+  The attacker’s C2 server acts as the central control point, sending and receiving commands to and from the compromised victim machine.
 
-  The payload is compiled and executed *in memory* — zero file artifacts.
+* ⚡ Step 5: Attack Execution & Control
 
-* 🧠 Scene 5: Payload Evolution
+  Now, the attacker has full control over the victim machine and can execute various commands, such as:
 
-  Payloads can be hot-swapped via C2 with no downtime:
+  - **Keylogging**: The attacker can capture keystrokes typed on the victim’s machine.
+  - **Remote Shell**: The attacker can open a reverse shell to execute commands.
+  - **Data Exfiltration**: The attacker can extract sensitive data from the victim’s machine.
+  
+  **Victim's view**: The victim may notice their machine becoming slower, but they do not see any malicious activity.
 
-  - Swap between beaconing, keylogging, screenshotting
-  - All changes are live and RAM-based
+  **Attacker's action**: Using the C2 server, the attacker sends commands to the victim's machine. These commands are executed in the background, and the attacker is able to control the system as if they were physically sitting in front of it.
 
-  *Note:* This technique mimics real-world APT tools.
+  Example of the attacker's actions:
+  1. The attacker sends a command to open a reverse shell.
+  2. The attacker then issues commands through the reverse shell, gaining access to sensitive files.
 
-* 🛡️ Scene 6: Defender Tries to Fight Back
+* 🛡️ Step 6: Detection & Evasion
 
-  The hypothetical blue team starts investigating:
+  **Victim's view**: The victim may eventually notice unusual behavior, but by the time they investigate, the rootkit has already concealed the activity. The rootkit ensures that monitoring tools cannot detect the attack.
 
-  - Sysinternals tools
-  - Wireshark traffic analysis
+  **Attacker's action**: The attacker can continue performing actions without being noticed. The rootkit protects against detection and removal, making it harder for traditional antivirus or monitoring software to identify the attack.
 
-  **Defender:**  
-  "Still looks clean. Outbound traffic looks like Chrome."
+* 🚨 Step 7: Cleanup & Persistence
 
-  *Ashveil Tactics:*
-  - HTTP-based C2 traffic
-  - API call obfuscation
-  - No persistent file artifacts
+  In some cases, the attacker may want the backdoor to remain persistent even after the system reboots.
 
-* 🧹 Scene 7: Cleanup (Optional)
+  **Victim's view**: The victim is unaware that the backdoor will survive a reboot. They may notice the system becoming slow or unresponsive but will likely attribute it to a different cause.
 
-  When the attacker disconnects:
+  **Attacker's action**: The attacker may configure the payload to ensure that it will run again after a system restart. This ensures that the attacker can maintain long-term access to the victim's system.
 
-  - Memory is wiped
-  - Injected threads are closed
-  - System appears untouched
+* 📜 Full Attack Dialog
 
-* 📘 Key Takeaways
+  Below is the dialogue of the full attack scenario:
 
-  | Technique              | Description                              |
-  |------------------------+------------------------------------------|
-  | Memory-only Execution  | Avoids disk access entirely              |
-  | DLL Injection          | Targets live process memory              |
-  | Rootkit Cloaking       | Hides from task managers and AV          |
-  | C2 Communication       | Full remote control via HTTP             |
-  | Dynamic Payloads       | Modify payloads during active session    |
+  **Attacker**: "I’ve set up my C2 server, and I’m ready to deploy the payload. I’ll target a system that I have access to for testing."
 
-* 🧪 Try It Yourself
+  **Victim**: "I don’t notice anything suspicious. Task Manager looks normal."
 
-  Want to reproduce this?
+  **Attacker**: "I’ve injected the rootkit, and it's now active. The victim won’t see any new processes or activity."
 
-  1. Set up a VM lab
-  2. Use ~attacker.py~ and ~server.py~
-  3. Inject into a known process
-  4. Connect to the C2 and issue commands
-  5. Upgrade payload on the fly
+  **Victim**: "My machine feels a little slower, but there’s nothing in Task Manager."
 
-  → Next: Check out [[./Payloads.org][Payloads.org]] for detailed payload code examples.
+  **Attacker**: "Perfect. Now I’ll connect back via the C2 server and gain remote access."
 
-* ⚠️ Legal Notice
+  **Victim**: "I haven’t seen any popups or alerts, but my machine is acting strange. Should I be worried?"
 
-  Ashveil is *for educational purposes only*. Never run this outside a controlled, isolated environment.
+  **Attacker**: "I’ll execute the next phase—data exfiltration. Now, I have full control."
+
+  **Victim**: "There’s nothing showing up on my antivirus. Maybe I’m just imagining things."
+
+* 🎓 Conclusion
+
+  This scenario demonstrates the full attack lifecycle, from initial injection to remote control and persistence. Ashveil allows attackers to understand how malware like this operates in real-world attacks, but it should only be used in controlled, ethical environments.
+
+  For more information about how to set up your own environment and learn ethical hacking techniques, continue reading the rest of the documentation.
+
+  Next, visit [[./Payloads.org][How to Customize Payloads]] for an in-depth guide on working with the payloads.
