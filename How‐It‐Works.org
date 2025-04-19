@@ -1,0 +1,135 @@
+#+TITLE: How It Works – Full Attack Walkthrough (Story Mode)
+#+AUTHOR: Ashveil Project
+#+OPTIONS: toc:nil num:nil
+
+Welcome to the *step-by-step simulation* of a stealth attack using Ashveil. This walkthrough is written in a story/dialogue format between the attacker and victim environment, with technical breakdowns for educational purposes.
+
+* 🧑‍💻 Scene 1: The Hacker's Lab
+  :PROPERTIES:
+  :LOCATION: Hacker's Office
+  :END:
+
+  The attacker sets up Ashveil in a controlled testing environment.
+
+  - Loads ~attacker.py~
+  - Prepares the payload in ~server.py~
+  - Starts the C2 server on port 5000:
+
+  #+BEGIN_SRC bash
+  cd server
+  python server.py
+  #+END_SRC
+
+  *Note:* Flask server is ready for incoming connections.
+
+* 🎯 Scene 2: Selecting a Target
+
+  The attacker identifies a reliable process on the victim’s system for injection.
+
+  **Attacker:**  
+  "Hmm... ~explorer.exe~. It’s stable, always running. That’ll work."
+
+  - Runs:
+
+    #+BEGIN_SRC bash
+    python attacker.py
+    #+END_SRC
+
+  - Shellcode is injected into the process
+  - Code runs in *memory only* – nothing is written to disk
+
+  *Techniques Used:*  
+  - DLL Injection  
+  - Memory-only payload execution
+
+* 🖥️ Scene 3: The Victim Reacts
+
+  The victim notices no obvious issues.
+
+  **Victim (thinking):**  
+  "All seems fine... nothing in Task Manager, AV is quiet."
+
+  *Behind the scenes:*
+  - The rootkit hides injected threads
+  - Windows API calls are hooked
+  - No file IO = stealth mode activated
+
+* 🛰️ Scene 4: C2 Link Established
+
+  On the attacker's machine:
+
+  #+BEGIN_EXAMPLE
+  [+] Victim connected from 192.168.56.103
+  [+] Session ID: 01a2b3c4
+  #+END_EXAMPLE
+
+  **Attacker:**  
+  "Connection successful. Let’s drop a keylogger payload now."
+
+  Edits the payload in ~server.py~:
+
+  #+BEGIN_SRC python
+  payload = """
+  // C# code to start a basic keylogger
+  """
+  #+END_SRC
+
+  The payload is compiled and executed *in memory* — zero file artifacts.
+
+* 🧠 Scene 5: Payload Evolution
+
+  Payloads can be hot-swapped via C2 with no downtime:
+
+  - Swap between beaconing, keylogging, screenshotting
+  - All changes are live and RAM-based
+
+  *Note:* This technique mimics real-world APT tools.
+
+* 🛡️ Scene 6: Defender Tries to Fight Back
+
+  The hypothetical blue team starts investigating:
+
+  - Sysinternals tools
+  - Wireshark traffic analysis
+
+  **Defender:**  
+  "Still looks clean. Outbound traffic looks like Chrome."
+
+  *Ashveil Tactics:*
+  - HTTP-based C2 traffic
+  - API call obfuscation
+  - No persistent file artifacts
+
+* 🧹 Scene 7: Cleanup (Optional)
+
+  When the attacker disconnects:
+
+  - Memory is wiped
+  - Injected threads are closed
+  - System appears untouched
+
+* 📘 Key Takeaways
+
+  | Technique              | Description                              |
+  |------------------------+------------------------------------------|
+  | Memory-only Execution  | Avoids disk access entirely              |
+  | DLL Injection          | Targets live process memory              |
+  | Rootkit Cloaking       | Hides from task managers and AV          |
+  | C2 Communication       | Full remote control via HTTP             |
+  | Dynamic Payloads       | Modify payloads during active session    |
+
+* 🧪 Try It Yourself
+
+  Want to reproduce this?
+
+  1. Set up a VM lab
+  2. Use ~attacker.py~ and ~server.py~
+  3. Inject into a known process
+  4. Connect to the C2 and issue commands
+  5. Upgrade payload on the fly
+
+  → Next: Check out [[./Payloads.org][Payloads.org]] for detailed payload code examples.
+
+* ⚠️ Legal Notice
+
+  Ashveil is *for educational purposes only*. Never run this outside a controlled, isolated environment.
