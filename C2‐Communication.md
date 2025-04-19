@@ -1,6 +1,6 @@
-#+TITLE: Understanding C2 (Command and Control) Communication in Ashveil
-#+AUTHOR: Ashveil Project
-#+OPTIONS: toc:nil num:nil
+# Understanding C2 (Command and Control) Communication in Ashveil
+## AUTHOR: Ashveil Project
+## OPTIONS: toc:nil num:nil
 
 In this section, we’ll explore how Ashveil utilizes Command and Control (C2) communication for remote control of the victim's machine. Understanding C2 communication is key to grasping how attackers maintain control over compromised systems and issue commands remotely.
 
